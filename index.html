@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studium - Student Task Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background-color: #FFF8F0;
+            color: #2C1810;
+            line-height: 1.6;
+        }
+
+        .font-serif {
+            font-family: 'Crimson Text', serif;
+        }
+
+        .font-mono {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-family: 'Crimson Text', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #2C1810;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1rem;
+            color: #8B6F47;
+            letter-spacing: 0.15em;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border: 2px solid #2C1810;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(44, 24, 16, 0.1);
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+        .stat-card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #8B6F47;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-family: 'Crimson Text', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2C1810;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            stroke-width: 2;
+        }
+
+        /* Add Task Section */
+        .add-task-section {
+            background: white;
+            border: 2px solid #2C1810;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(44, 24, 16, 0.1);
+            margin-bottom: 2.5rem;
+        }
+
+        .add-task-section h2 {
+            font-family: 'Crimson Text', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #8B6F47;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #2C1810;
+            background-color: #FFF8F0;
+            color: #2C1810;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 24, 16, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: #2C1810;
+            color: #FFF8F0;
+            border: 2px solid #2C1810;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-add:hover {
+            background-color: #1A0F08;
+        }
+
+        .btn-add::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-add:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .filter-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #8B6F47;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #2C1810;
+            background: white;
+            color: #2C1810;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .filter-btn.active {
+            background-color: #2C1810;
+            color: #FFF8F0;
+            box-shadow: 0 0 0 3px rgba(44, 24, 16, 0.2);
+        }
+
+        /* Tasks List */
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-card {
+            background: white;
+            border: 2px solid #2C1810;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(44, 24, 16, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideIn 0.4s ease-out backwards;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(44, 24, 16, 0.15);
+        }
+
+        .task-content {
+            display: flex;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .task-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border: 2px solid #2C1810;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            margin-top: 0.25rem;
+        }
+
+        .task-checkbox:checked {
+            background: #2C1810;
+        }
+
+        .task-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #FFF8F0;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .task-details {
+            flex: 1;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .task-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2C1810;
+        }
+
+        .task-title.completed {
+            color: #8B6F47;
+            text-decoration: line-through;
+        }
+
+        .task-delete {
+            background: none;
+            border: none;
+            color: #E63946;
+            cursor: pointer;
+            padding: 0.25rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .task-card:hover .task-delete {
+            opacity: 1;
+        }
+
+        .task-delete:hover {
+            color: #B52D3A;
+        }
+
+        .task-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-category {
+            /* Color set dynamically */
+        }
+
+        .badge-priority {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-priority::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .badge-priority:hover::before {
+            left: 100%;
+        }
+
+        .badge-due {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .empty-state {
+            background: white;
+            border: 2px solid #2C1810;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .empty-state svg {
+            margin: 0 auto 1rem;
+            color: #8B6F47;
+        }
+
+        .empty-state h3 {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            font-size: 0.875rem;
+            color: #8B6F47;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #8B6F47;
+            letter-spacing: 0.05em;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #F5E6D3;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #8B6F47;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B5437;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-buttons {
+                width: 100%;
+            }
+
+            .task-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Studium</h1>
+            <p>ACADEMIC TASK MANAGEMENT</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" style="animation-delay: 0.1s;">
+                <div class="stat-card-content">
+                    <div>
+                        <div class="stat-label">Total Tasks</div>
+                        <div class="stat-value" id="totalTasks">0</div>
+                    </div>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#E63946" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card" style="animation-delay: 0.2s;">
+                <div class="stat-card-content">
+                    <div>
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value" id="completedTasks">0</div>
+                    </div>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#2A9D8F" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card" style="animation-delay: 0.3s;">
+                <div class="stat-card-content">
+                    <div>
+                        <div class="stat-label">Upcoming</div>
+                        <div class="stat-value" id="upcomingTasks">0</div>
+                    </div>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#06AED5" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Task Section -->
+        <div class="add-task-section">
+            <h2>Add New Task</h2>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label class="form-label">Task Title</label>
+                    <input type="text" id="taskTitle" class="form-input" placeholder="e.g., Complete Chapter 5 problems" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="taskCategory" class="form-select" required>
+                            <option value="">Select category</option>
+                            <option value="assignment">Assignment</option>
+                            <option value="exam">Exam</option>
+                            <option value="project">Project</option>
+                            <option value="reading">Reading</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select id="taskPriority" class="form-select">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" id="taskDueDate" class="form-input">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-add">
+                    <span style="position: relative; z-index: 1;">+ Add Task</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-label">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span>Filters:</span>
+            </div>
+
+            <div class="filter-buttons" id="categoryFilters">
+                <button class="filter-btn active" data-category="all">All</button>
+                <button class="filter-btn" data-category="assignment" style="border-color: #E63946; color: #E63946;">Assignment</button>
+                <button class="filter-btn" data-category="exam" style="border-color: #F77F00; color: #F77F00;">Exam</button>
+                <button class="filter-btn" data-category="project" style="border-color: #06AED5; color: #06AED5;">Project</button>
+                <button class="filter-btn" data-category="reading" style="border-color: #6A4C93; color: #6A4C93;">Reading</button>
+                <button class="filter-btn" data-category="other" style="border-color: #2A9D8F; color: #2A9D8F;">Other</button>
+            </div>
+
+            <div class="filter-buttons" id="priorityFilters" style="margin-left: auto;">
+                <button class="filter-btn active" data-priority="all">All Priorities</button>
+                <button class="filter-btn" data-priority="low">Low</button>
+                <button class="filter-btn" data-priority="medium">Medium</button>
+                <button class="filter-btn" data-priority="high">High</button>
+            </div>
+        </div>
+
+        <!-- Tasks List -->
+        <div class="tasks-list" id="tasksList"></div>
+
+        <!-- Footer -->
+        <div class="footer">
+            © 2024 Studium • Academic Excellence Through Organization
+        </div>
+    </div>
+
+    <script>
+        // Categories configuration
+        const categories = {
+            assignment: { label: 'Assignment', color: '#E63946' },
+            exam: { label: 'Exam', color: '#F77F00' },
+            project: { label: 'Project', color: '#06AED5' },
+            reading: { label: 'Reading', color: '#6A4C93' },
+            other: { label: 'Other', color: '#2A9D8F' }
+        };
+
+        // State
+        let tasks = [];
+        let filterCategory = 'all';
+        let filterPriority = 'all';
+
+        // Load tasks from localStorage
+        function loadTasks() {
+            const saved = localStorage.getItem('studium-tasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+            }
+            renderTasks();
+            updateStats();
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem('studium-tasks', JSON.stringify(tasks));
+        }
+
+        // Add task
+        function addTask(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('taskTitle').value.trim();
+            const category = document.getElementById('taskCategory').value;
+            const priority = document.getElementById('taskPriority').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+
+            if (!title || !category) {
+                alert('Please fill in the task title and select a category');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                title: title,
+                category: category,
+                priority: priority,
+                dueDate: dueDate || null,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+
+            // Reset form
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskPriority').value = 'medium';
+        }
+
+        // Toggle task completion
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // Get days until due
+        function getDaysUntilDue(dueDate) {
+            if (!dueDate) return null;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            const diffTime = due - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        // Get due date badge
+        function getDueDateBadge(dueDate) {
+            if (!dueDate) return '';
+            
+            const daysUntil = getDaysUntilDue(dueDate);
+            const isOverdue = daysUntil < 0;
+            const isDueSoon = daysUntil >= 0 && daysUntil <= 3;
+            
+            let bgColor, text;
+            
+            if (isOverdue) {
+                bgColor = '#E63946';
+                text = `${Math.abs(daysUntil)} days overdue`;
+            } else if (daysUntil === 0) {
+                bgColor = '#F77F00';
+                text = 'Due today';
+            } else if (daysUntil === 1) {
+                bgColor = '#F77F00';
+                text = 'Due tomorrow';
+            } else if (isDueSoon) {
+                bgColor = '#F77F00';
+                text = `${daysUntil} days left`;
+            } else {
+                bgColor = '#2A9D8F';
+                text = `${daysUntil} days left`;
+            }
+            
+            return `
+                <span class="badge badge-due" style="background-color: ${bgColor};">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    ${text}
+                </span>
+            `;
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const tasksList = document.getElementById('tasksList');
+            const filteredTasks = tasks.filter(task => {
+                const categoryMatch = filterCategory === 'all' || task.category === filterCategory;
+                const priorityMatch = filterPriority === 'all' || task.priority === filterPriority;
+                return categoryMatch && priorityMatch;
+            });
+
+            if (filteredTasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <h3 class="font-serif">No tasks found</h3>
+                        <p>Add a new task to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            tasksList.innerHTML = filteredTasks.map((task, index) => {
+                const category = categories[task.category];
+                const priorityColors = {
+                    high: '#E63946',
+                    medium: '#F77F00',
+                    low: '#8B6F47'
+                };
+
+                return `
+                    <div class="task-card" style="animation-delay: ${index * 0.05}s;">
+                        <div class="task-content">
+                            <input 
+                                type="checkbox" 
+                                class="task-checkbox" 
+                                ${task.completed ? 'checked' : ''}
+                                onchange="toggleTask(${task.id})"
+                            >
+                            <div class="task-details">
+                                <div class="task-header">
+                                    <h3 class="task-title ${task.completed ? 'completed' : ''}">${task.title}</h3>
+                                    <button class="task-delete" onclick="deleteTask(${task.id})">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="task-badges">
+                                    <span class="badge badge-category" style="background-color: ${category.color};">
+                                        ${category.label}
+                                    </span>
+                                    <span class="badge badge-priority" style="background-color: ${priorityColors[task.priority]};">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display: inline; margin-right: 4px;">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
+                                        ${task.priority}
+                                    </span>
+                                    ${getDueDateBadge(task.dueDate)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update stats
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const upcoming = tasks.filter(t => !t.completed && t.dueDate).length;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('upcomingTasks').textContent = upcoming;
+        }
+
+        // Category filter buttons
+        document.getElementById('categoryFilters').addEventListener('click', function(e) {
+            if (e.target.classList.contains('filter-btn')) {
+                // Remove active class from all category buttons
+                this.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.style.backgroundColor = 'white';
+                    if (btn.dataset.category !== 'all') {
+                        const cat = btn.dataset.category;
+                        btn.style.color = categories[cat].color;
+                    } else {
+                        btn.style.color = '#2C1810';
+                    }
+                });
+
+                // Add active class to clicked button
+                e.target.classList.add('active');
+                filterCategory = e.target.dataset.category;
+                
+                // Update button style
+                if (filterCategory === 'all') {
+                    e.target.style.backgroundColor = '#2C1810';
+                    e.target.style.color = '#FFF8F0';
+                } else {
+                    e.target.style.backgroundColor = categories[filterCategory].color;
+                    e.target.style.color = 'white';
+                }
+
+                renderTasks();
+            }
+        });
+
+        // Priority filter buttons
+        document.getElementById('priorityFilters').addEventListener('click', function(e) {
+            if (e.target.classList.contains('filter-btn')) {
+                // Remove active class from all priority buttons
+                this.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.style.backgroundColor = 'white';
+                    btn.style.color = '#2C1810';
+                });
+
+                // Add active class to clicked button
+                e.target.classList.add('active');
+                e.target.style.backgroundColor = '#2C1810';
+                e.target.style.color = '#FFF8F0';
+                filterPriority = e.target.dataset.priority;
+
+                renderTasks();
+            }
+        });
+
+        // Set up event listeners
+        document.getElementById('taskForm').addEventListener('submit', addTask);
+
+        // Initialize
+        loadTasks();
+    </script>
+</body>
+</html>
